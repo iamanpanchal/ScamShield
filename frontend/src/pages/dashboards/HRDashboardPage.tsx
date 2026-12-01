@@ -11,9 +11,9 @@ import { RoleDashboardView } from './RoleDashboardView'
 
 const HR_NAV: SidebarNavItem[] = [
   { label: 'Overview', to: '/dashboard/hr', icon: LayoutDashboard },
-  { label: 'Requisitions', to: '/dashboard/hr', icon: Briefcase, badge: 'Phase 2' },
-  { label: 'Approvals', to: '/dashboard/hr', icon: ClipboardCheck, badge: 'Queue' },
-  { label: 'Offers & Comp', to: '/dashboard/hr', icon: FileSignature },
+  { label: 'Requisitions', to: '/jobs', icon: Briefcase, badge: 'Live' },
+  { label: 'Approvals', to: '/applications', icon: ClipboardCheck, badge: 'Live' },
+  { label: 'Offers & Comp', to: '/applications', icon: FileSignature },
   { label: 'Departments', to: '/dashboard/hr', icon: Building2 },
   { label: 'Compliance', to: '/dashboard/hr', icon: ShieldCheck },
 ]

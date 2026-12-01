@@ -3,6 +3,7 @@ import { ProtectedRoute } from './components/auth/ProtectedRoute'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { ApplicationsPage } from './pages/ApplicationsPage'
 import { CandidatesPage } from './pages/CandidatesPage'
+import { CandidateDetailPage } from './pages/CandidateDetailPage'
 import { JobsPage } from './pages/JobsPage'
 import { LandingPage } from './pages/LandingPage'
 import { LoginPage } from './pages/LoginPage'
@@ -60,9 +61,38 @@ export function AppRoutes() {
         }
       />
 
-      <Route path="/candidates" element={<CandidatesPage />} />
-      <Route path="/jobs" element={<JobsPage />} />
-      <Route path="/applications" element={<ApplicationsPage />} />
+      <Route
+        path="/candidates"
+        element={
+          <ProtectedRoute allowedRoles={['recruiter', 'hr', 'admin']}>
+            <CandidatesPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/candidates/:candidateId"
+        element={
+          <ProtectedRoute allowedRoles={['recruiter', 'hr', 'admin', 'candidate']}>
+            <CandidateDetailPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/jobs"
+        element={
+          <ProtectedRoute allowedRoles={['candidate', 'recruiter', 'hr', 'admin']}>
+            <JobsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/applications"
+        element={
+          <ProtectedRoute allowedRoles={['candidate', 'recruiter', 'hr', 'admin']}>
+            <ApplicationsPage />
+          </ProtectedRoute>
+        }
+      />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

@@ -18,7 +18,7 @@ router = APIRouter(prefix="/users", tags=["Users & RBAC"])
 @router.get("", response_model=list[UserPublic])
 def list_users(
     db: Session = Depends(get_db),
-    _: User = Depends(require_roles(UserRole.ADMIN, UserRole.HR)),
+    _: User = Depends(require_roles(UserRole.ADMIN, UserRole.HR, UserRole.RECRUITER)),
 ) -> list[UserPublic]:
     users = db.scalars(select(User).order_by(User.created_at.desc())).all()
     return [UserPublic.model_validate(u) for u in users]

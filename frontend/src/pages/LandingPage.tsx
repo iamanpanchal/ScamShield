@@ -4,12 +4,19 @@ import {
   ArrowRight,
   Bot,
   Briefcase,
+  CalendarDays,
   CheckCircle2,
   Cpu,
+  FileSearch,
+  LineChart,
+  Menu,
+  Network,
+  Search,
   ShieldCheck,
   Sparkles,
   UserCheck,
   Users,
+  X,
 } from 'lucide-react'
 import { RecruitXLogo } from '../components/ui/RecruitXLogo'
 import { useAuth } from '../context/AuthContext'
@@ -139,8 +146,20 @@ const AGENT_NODES = [
   { name: 'Scheduling Agent', detail: 'Automates calendar & comms handoffs' },
 ]
 
+const PLATFORM_FEATURES = [
+  { title: 'Candidate Management', text: 'Organize profiles, skills and recruiter context in one searchable place.', icon: Users },
+  { title: 'Job Management', text: 'Set clear requirements and keep every requisition moving.', icon: Briefcase },
+  { title: 'AI Candidate Matching', text: 'Compare explicit skills and evidence to a job’s requirements.', icon: Search },
+  { title: 'Recruitment Pipeline', text: 'Track handoffs from sourcing through decision.', icon: Network },
+  { title: 'Resume Intelligence', text: 'Surface the skill evidence candidates have actually provided.', icon: FileSearch },
+  { title: 'Recruitment Analytics', text: 'See operational signals across your hiring work.', icon: LineChart },
+]
+
+const WORKFLOW = ['Create a Job', 'Discover Candidates', 'AI-Assisted Matching', 'Resume Screening', 'Interview & Assessment', 'Recruiter Review', 'Hiring Decision']
+
 export function LandingPage() {
   const [email, setEmail] = useState('')
+  const [menuOpen, setMenuOpen] = useState(false)
   const navigate = useNavigate()
   const { user } = useAuth()
 
@@ -225,8 +244,15 @@ export function LandingPage() {
                   </Link>
                 </>
               )}
+              <button onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation" aria-expanded={menuOpen} className="rounded-lg border border-white/10 p-2 text-slate-200 md:hidden">
+                {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              </button>
             </div>
           </header>
+
+          {menuOpen && <nav className="relative z-30 mx-5 mb-3 rounded-2xl border border-white/10 bg-navy-900/95 p-2 md:hidden">
+            {['Product', 'Solutions', 'AI Agents', 'Enterprise'].map((item, index) => <a onClick={() => setMenuOpen(false)} key={item} href={['#product', '#workspaces', '#agents', '#workflow'][index]} className="block rounded-lg px-3 py-2.5 text-sm text-slate-200 hover:bg-white/5">{item}</a>)}
+          </nav>}
 
           {/* Hero Centerpiece */}
           <div className="relative z-20 mx-auto flex max-w-3xl flex-col items-center px-6 pb-24 pt-12 text-center sm:pb-32 sm:pt-16">
@@ -289,6 +315,22 @@ export function LandingPage() {
           </div>
         </section>
       </div>
+
+      {/* Platform Features */}
+      <section id="platform" className="mx-auto max-w-[1440px] px-6 py-24">
+        <div className="mb-12 text-center">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cobalt-300">Recruiting, connected</p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">Everything you need to hire smarter.</h2>
+          <p className="mx-auto mt-3 max-w-2xl text-sm text-slate-400">A focused operating system for structured requisitions, candidate context and transparent review.</p>
+        </div>
+        <div className="grid gap-4 md:grid-cols-3">
+          {PLATFORM_FEATURES.map(({ title, text, icon: Icon }, index) => <article key={title} className={`glass-surface group rounded-2xl p-6 transition duration-300 hover:-translate-y-1 hover:border-cobalt-400/50 ${index === 0 || index === 3 ? 'md:col-span-2' : ''}`}>
+            <Icon className="h-5 w-5 text-cobalt-300" />
+            <h3 className="mt-8 text-lg font-semibold text-white">{title}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-slate-400">{text}</p>
+          </article>)}
+        </div>
+      </section>
 
       {/* Workspaces Showcase */}
       <section id="workspaces" className="mx-auto max-w-6xl px-6 py-20">
@@ -374,6 +416,24 @@ export function LandingPage() {
             ))}
           </div>
         </div>
+      </section>
+
+      {/* Recruiter-led Workflow */}
+      <section id="workflow" className="mx-auto max-w-[1440px] px-6 py-24">
+        <div className="mb-12 text-center">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cobalt-300">Human-led, AI-supported</p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">From job description to confident hiring.</h2>
+          <p className="mx-auto mt-3 max-w-2xl text-sm text-slate-400">Every consequential decision remains with the recruiter, with evidence available for review.</p>
+        </div>
+        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {WORKFLOW.map((step, index) => <li key={step} className="glass-surface rounded-2xl p-5"><span className="font-mono text-xs text-cobalt-300">0{index + 1}</span><CalendarDays className="mt-5 h-5 w-5 text-violet-300" /><h3 className="mt-5 font-semibold text-white">{step}</h3><p className="mt-2 text-xs leading-relaxed text-slate-400">{index === 6 ? 'The hiring team makes the final decision.' : 'A clear, reviewable step in the hiring workflow.'}</p></li>)}
+        </ol>
+      </section>
+
+      <section className="mx-3 mb-3 rounded-[28px] border border-cobalt-400/25 bg-gradient-to-br from-cobalt-600/40 via-navy-800 to-violet-500/30 px-6 py-20 text-center">
+        <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-5xl">Your next great hire starts here.</h2>
+        <p className="mx-auto mt-4 max-w-xl text-sm text-slate-200">Create a workspace to connect job requirements, candidate evidence and recruiter judgment.</p>
+        <div className="mt-8 flex justify-center gap-3"><Link to="/register" className="rounded-xl bg-white px-5 py-3 text-sm font-semibold text-navy-950">Get started</Link><Link to="/login" className="rounded-xl border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold text-white">Login</Link></div>
       </section>
 
       {/* Footer */}

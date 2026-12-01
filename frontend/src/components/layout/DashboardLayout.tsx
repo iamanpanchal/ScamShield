@@ -178,13 +178,18 @@ export function DashboardLayout({
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="hidden items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs text-slate-400 md:flex">
+              <button
+                type="button"
+                onClick={() => navigate('/jobs')}
+                className="hidden items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs text-slate-400 transition hover:bg-white/[0.08] hover:text-slate-200 md:flex"
+              >
                 <Search className="h-3.5 w-3.5" />
-                <span>Quick search (Phase 2)</span>
-              </div>
+                <span>Search jobs</span>
+              </button>
               <button
                 type="button"
                 aria-label="Notifications"
+                onClick={() => window.alert('You have no new notifications.')}
                 className="relative rounded-full border border-white/10 bg-white/[0.04] p-2 text-slate-300 transition hover:bg-white/10"
               >
                 <Bell className="h-4 w-4" />

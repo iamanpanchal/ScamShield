@@ -11,8 +11,8 @@ import { RoleDashboardView } from './RoleDashboardView'
 
 const CANDIDATE_NAV: SidebarNavItem[] = [
   { label: 'My Portal', to: '/dashboard/candidate', icon: LayoutDashboard },
-  { label: 'Open Roles', to: '/dashboard/candidate', icon: Briefcase },
-  { label: 'Applications', to: '/dashboard/candidate', icon: FileText },
+  { label: 'Open Roles', to: '/jobs', icon: Briefcase },
+  { label: 'Applications', to: '/applications', icon: FileText },
   { label: 'Interviews', to: '/dashboard/candidate', icon: Calendar, badge: 'AI' },
   { label: 'Feedback', to: '/dashboard/candidate', icon: MessageSquare },
   { label: 'Profile', to: '/dashboard/candidate', icon: UserCheck },

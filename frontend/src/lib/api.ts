@@ -63,7 +63,11 @@ async function request<T>(path: string, init: RequestInit = {}, retry = true): P
     throw new ApiError(detail, response.status)
   }
 
-  return (await response.json()) as T
+  if (response.status === 204) {
+    return undefined as T
+  }
+  const text = await response.text()
+  return (text ? JSON.parse(text) : undefined) as T
 }
 
 async function tryRefreshToken(): Promise<boolean> {

@@ -11,10 +11,10 @@ import { RoleDashboardView } from './RoleDashboardView'
 
 const RECRUITER_NAV: SidebarNavItem[] = [
   { label: 'Pipeline Hub', to: '/dashboard/recruiter', icon: LayoutDashboard },
-  { label: 'Talent Sourcing', to: '/dashboard/recruiter', icon: UserSearch, badge: 'Agent' },
-  { label: 'Candidates', to: '/dashboard/recruiter', icon: Users },
-  { label: 'AI Screening', to: '/dashboard/recruiter', icon: Bot, badge: 'Phase 2' },
-  { label: 'Interviews', to: '/dashboard/recruiter', icon: CalendarClock },
+  { label: 'Talent Sourcing', to: '/candidates', icon: UserSearch, badge: 'Live' },
+  { label: 'Candidates', to: '/candidates', icon: Users },
+  { label: 'AI Screening', to: '/applications', icon: Bot, badge: 'Live' },
+  { label: 'Interviews', to: '/applications', icon: CalendarClock },
 ]
 
 export function RecruiterDashboardPage() {
