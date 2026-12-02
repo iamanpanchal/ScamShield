@@ -1,10 +1,48 @@
-# CodeX
+# RecruitX
 
-# Problem : A3
+[![Backend](https://img.shields.io/badge/backend-FastAPI-009688?logo=fastapi&logoColor=white)](backend/)
+[![Frontend](https://img.shields.io/badge/frontend-React%20%2B%20Vite-646CFF?logo=vite&logoColor=white)](frontend/)
+[![Database](https://img.shields.io/badge/database-PostgreSQL-4169E1?logo=postgresql&logoColor=white)](backend/alembic/)
 
-A3.A personal staff for everyone Wealthy people have assistants, accountants, lawyers and someone to handle errands. Everyone else handles it all alone, badly and late. Agents can now read your mail, manage your calendar, pay your bills, chase your refunds, book your appointments and fill your forms. We want the agent that becomes everyone's chief of staff: trusted with real tasks, careful with money and private data, and good enough that people stop doing this work themselves.
+RecruitX is a recruitment workflow prototype built with FastAPI, PostgreSQL, and React. It provides account registration and login, role-based dashboards, and basic job, candidate, and application management. Its AI agent folders are scaffolding, not active autonomous agents.
 
-* Hiring Smarter. Building Faster.
-* From Talent Discovery to Successful Hiring.
-* Your AI-Powered Recruitment Partner.
-*The Future of Hiring Is Autonomous.
+## What works today
+
+| Status | Features |
+| --- | --- |
+| Done | JWT registration/login/refresh, admin-managed roles, protected dashboards, job and candidate records, application tracking, and manually recorded candidate skills compared with job requirements. |
+| In progress | Recruitment workflow foundation. Candidate skills and match breakdowns use profile data only; no resume parsing or automated assessment is performed yet. |
+| Planned | Resume parsing and evidence-based skill matching, sourcing, interview workflows, and scheduling. |
+
+For details on scope and data models, see [the original problem statement](docs/problem-statement.md), [AI-agent scaffold](docs/ai-agents.md), and [database entities](docs/database-entities.md).
+
+## Demo
+
+Screenshots will be added to [`docs/screenshots/`](docs/screenshots/). The API documentation is available at `http://localhost:8000/docs` after starting the backend.
+
+## Run locally
+
+See the [Windows local running guide](RUNNING_GUIDE.md) for the full setup. It covers PostgreSQL, backend environment and migrations, and the Vite frontend.
+
+## Project layout
+
+```text
+RecruitX/
+├── ai_agents/          # Agent interfaces and scaffold packages
+├── backend/
+│   ├── alembic/        # Database migrations
+│   ├── app/
+│   │   ├── api/v1/     # FastAPI route handlers
+│   │   ├── core/       # Configuration, DB, auth and RBAC
+│   │   ├── models/     # SQLAlchemy entities
+│   │   ├── schemas/    # Pydantic API schemas
+│   │   └── services/  # External service integrations
+│   └── tests/          # Pytest API tests
+├── docs/               # Project and data-model documentation
+└── frontend/
+    └── src/            # React pages, components and API client
+```
+
+## License
+
+RecruitX is licensed under the [MIT License](LICENSE).

@@ -1,52 +1,68 @@
-# RecruitX — Windows Local Running Guide
+# Run RecruitX on Windows
 
 ## Prerequisites
-- Node.js + npm
-- Python 3.12
-- PostgreSQL (service running)
-- No Docker required
 
-## 1. Database
-Ensure PostgreSQL service is running and database exists:
+- Python 3.12
+- Node.js and npm
+- PostgreSQL, with `psql` available in PowerShell
+
+## 1. Configure the environment
+
+From the repository root, copy the example and edit the database credentials and JWT key:
+
+```powershell
+Copy-Item .env.example .env
+python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
+
+Put the generated value in `SECRET_KEY`. Set `DATABASE_URL` and `TEST_DATABASE_URL` to PostgreSQL URLs for separate `recruitx_db` and `recruitx_test_db` databases. Do not commit `.env`.
+
+Create both databases (replace the database username if needed):
+
+```powershell
 psql -U postgres -c "CREATE DATABASE recruitx_db;"
 psql -U postgres -c "CREATE DATABASE recruitx_test_db;"
 ```
-Set password to `1234` or update `.env`.
 
-## 2. Environment
-Root `.env` already configured. Backend reads `D:\Hackathons\Homingo Hackathon\RecruitX\.env`.
+## 2. Install and start the backend
 
-## 3. Backend (Terminal 1)
+Run these commands from the repository root:
+
 ```powershell
-cd "D:\Hackathons\Homingo Hackathon\RecruitX\backend"
-.\.venv\Scripts\activate
-pip install -r requirements.txt
-alembic upgrade head
-uvicorn app.main:app --reload --port 8000
+Set-Location backend
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m alembic upgrade head
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 ```
-Swagger: http://localhost:8000/docs
 
-## 4. Frontend (Terminal 2)
+The API is at `http://localhost:8000`; interactive API documentation is at `http://localhost:8000/docs`. Keep this terminal running.
+
+## 3. Install and start the frontend
+
+In a second PowerShell window, from the repository root:
+
 ```powershell
-cd "D:\Hackathons\Homingo Hackathon\RecruitX\frontend"
+Set-Location frontend
 npm install
 npm run dev
 ```
-App: http://localhost:5173
 
-## 5. Tests
+Open the Vite URL printed in the terminal (normally `http://localhost:5173`). The frontend uses `http://localhost:8000/api/v1` by default. To change it, set `VITE_API_BASE_URL` in a frontend `.env` file.
+
+## 4. Run tests
+
+Use the isolated `TEST_DATABASE_URL` configured in the root `.env`:
+
 ```powershell
-cd "D:\Hackathons\Homingo Hackathon\RecruitX\backend"
-.\.venv\Scripts\pytest -q
+Set-Location backend
+.\.venv\Scripts\python.exe -m pytest -q
 ```
 
-## Every-time commands
-Terminal 1:
-```
-cd "D:\Hackathons\Homingo Hackathon\RecruitX\backend"; .\.venv\Scripts\activate; uvicorn app.main:app --reload --port 8000
-```
-Terminal 2:
-```
-cd "D:\Hackathons\Homingo Hackathon\RecruitX\frontend"; npm run dev
+Frontend tests and production build:
+
+```powershell
+Set-Location frontend
+npm test
+npm run build
 ```
