@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Briefcase, Plus, Search, Trash2 } from 'lucide-react'
 import { api, ApiError } from '../lib/api'
 import { useAuth } from '../context/AuthContext'
@@ -23,20 +23,20 @@ export function JobsPage() {
   const [title, setTitle] = useState('')
   const [department, setDepartment] = useState('')
 
-  const load = async () => {
+  const load = useCallback(async (query: string) => {
     setLoading(true)
     setError(null)
     try {
-      const res = await api.request<{ items: JobItem[] }>(`/jobs/?q=${encodeURIComponent(q)}`)
+      const res = await api.request<{ items: JobItem[] }>(`/jobs/?q=${encodeURIComponent(query)}`)
       setItems(res.items || [])
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Unable to load jobs.')
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
 
-  useEffect(() => { void load() }, [])
+  useEffect(() => { void load('') }, [load])
 
   const create = async (event: FormEvent) => {
     event.preventDefault()
@@ -45,7 +45,7 @@ export function JobsPage() {
       await api.request('/jobs/', { method: 'POST', body: JSON.stringify({ title, department }) })
       setTitle('')
       setDepartment('')
-      await load()
+      await load(q)
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Unable to create job.')
     }
@@ -55,7 +55,7 @@ export function JobsPage() {
     if (!window.confirm('Delete this job and its applications?')) return
     try {
       await api.request(`/jobs/${id}`, { method: 'DELETE' })
-      await load()
+      await load(q)
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Unable to delete job.')
     }
@@ -67,9 +67,9 @@ export function JobsPage() {
         <div className="glass-surface flex flex-col gap-3 rounded-2xl p-4 sm:flex-row">
           <div className="flex flex-1 items-center gap-2 rounded-xl border border-white/10 bg-navy-900/70 px-3">
             <Search className="h-4 w-4 text-slate-500" />
-            <input value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === 'Enter' && void load()} placeholder="Search by title or description" className="w-full bg-transparent py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none" />
+            <input value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === 'Enter' && void load(q)} placeholder="Search by title or description" className="w-full bg-transparent py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none" />
           </div>
-          <button onClick={() => void load()} className="btn-primary-glow rounded-xl px-5 py-2.5 text-sm font-semibold text-white">Search</button>
+          <button onClick={() => void load(q)} className="btn-primary-glow rounded-xl px-5 py-2.5 text-sm font-semibold text-white">Search</button>
         </div>
         {canManage && (
           <form onSubmit={create} className="glass-surface grid gap-3 rounded-2xl p-4 md:grid-cols-[1fr_1fr_auto]">

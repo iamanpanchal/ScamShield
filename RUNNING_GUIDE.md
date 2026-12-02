@@ -33,13 +33,11 @@ Set-Location backend
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m alembic upgrade head
-$env:RECRUITX_ADMIN_PASSWORD = Read-Host "Initial admin password"
 .\.venv\Scripts\python.exe -m app.seed --email admin@example.com
-Remove-Item Env:RECRUITX_ADMIN_PASSWORD
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 ```
 
-The seed command creates the first admin. Use admin user management to provision HR and Recruiter roles; public registration creates candidate accounts only. The API is at `http://localhost:8000`; interactive API documentation is at `http://localhost:8000/docs`. Keep this terminal running.
+The seed command prompts for the first admin password. Use admin user management to provision HR and Recruiter roles; public registration creates candidate accounts only. The API is at `http://localhost:8000`; interactive API documentation is at `http://localhost:8000/docs`. Keep this terminal running.
 
 ## 3. Install and start the frontend
 
@@ -51,7 +49,7 @@ npm install
 npm run dev
 ```
 
-Open the Vite URL printed in the terminal (normally `http://localhost:5173`). The frontend uses `http://localhost:8000/api/v1` by default. To change it, set `VITE_API_BASE_URL` in a frontend `.env` file.
+Open the Vite URL printed in the terminal (normally `http://localhost:5173`). The frontend uses `http://localhost:8000/api/v1` by default. To change it, copy `frontend/.env.example` to `frontend/.env` and set `VITE_API_BASE_URL`.
 
 ## 4. Run tests
 
@@ -69,3 +67,13 @@ Set-Location frontend
 npm test
 npm run build
 ```
+
+## Docker Compose
+
+Docker Desktop is an alternative to the local PostgreSQL/backend setup. From the repository root, copy `.env.example` to `.env`, set `SECRET_KEY` and a URL-safe `POSTGRES_PASSWORD`, and run:
+
+```powershell
+docker compose up --build
+```
+
+The app is at `http://localhost:8080` and API docs are at `http://localhost:8000/docs`. The backend applies Alembic migrations during startup. Run `docker compose exec backend python -m app.seed --email admin@example.com` to create the first admin; the command securely prompts for the password.

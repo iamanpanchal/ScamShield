@@ -1,6 +1,7 @@
 """Optional CLI utility to create an initial Admin user from environment/CLI input."""
 
 import argparse
+from getpass import getpass
 import os
 import sys
 
@@ -21,9 +22,16 @@ def main() -> None:
         help="Admin password (or set RECRUITX_ADMIN_PASSWORD env var)",
     )
     args = parser.parse_args()
+    password = args.password
+    if not password:
+        password = getpass("Initial admin password: ")
+        confirmation = getpass("Confirm admin password: ")
+        if password != confirmation:
+            print("Error: Passwords do not match.", file=sys.stderr)
+            sys.exit(1)
 
-    if not args.password or len(args.password) < 8:
-        print("Error: Provide --password (min 8 chars) or set RECRUITX_ADMIN_PASSWORD.", file=sys.stderr)
+    if len(password) < 8:
+        print("Error: Admin password must be at least 8 characters.", file=sys.stderr)
         sys.exit(1)
 
     with SessionLocal() as db:
@@ -35,7 +43,7 @@ def main() -> None:
         admin = User(
             email=args.email.lower().strip(),
             full_name=args.name.strip(),
-            hashed_password=hash_password(args.password),
+            hashed_password=hash_password(password),
             role=UserRole.ADMIN,
             is_active=True,
             is_verified=True,

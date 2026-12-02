@@ -17,6 +17,8 @@ __all__ = [
     "UserRole",
     "JobRequisition",
     "JobStatus",
+    "Candidate",
+    "CandidateStatus",
     "CandidateApplication",
     "ApplicationStage",
     "AuditLog",

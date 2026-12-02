@@ -24,6 +24,14 @@ Screenshots will be added to [`docs/screenshots/`](docs/screenshots/). The API d
 
 See the [Windows local running guide](RUNNING_GUIDE.md) for the full setup. It covers PostgreSQL, backend environment and migrations, and the Vite frontend.
 
+To start the PostgreSQL, backend, and frontend containers together, copy `.env.example` to `.env`, set `SECRET_KEY` and `POSTGRES_PASSWORD`, then run:
+
+```powershell
+docker compose up --build
+```
+
+Open `http://localhost:8080`. Create the first admin with `docker compose exec backend python -m app.seed --email admin@example.com`; it prompts for the password.
+
 ## Project layout
 
 ```text

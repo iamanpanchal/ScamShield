@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { ChevronRight, Plus, Search, Trash2, UserRound } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { api, ApiError } from '../lib/api'
@@ -20,20 +20,20 @@ export function CandidatesPage() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
 
-  const load = async () => {
+  const load = useCallback(async (query: string) => {
     setLoading(true)
     setError(null)
     try {
-      const res = await api.request<{ items: CandidateItem[] }>(`/candidates/?q=${encodeURIComponent(q)}`)
+      const res = await api.request<{ items: CandidateItem[] }>(`/candidates/?q=${encodeURIComponent(query)}`)
       setItems(res.items || [])
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Unable to load candidates.')
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
 
-  useEffect(() => { void load() }, [])
+  useEffect(() => { void load('') }, [load])
 
   const create = async (event: FormEvent) => {
     event.preventDefault()
@@ -42,7 +42,7 @@ export function CandidatesPage() {
       await api.request('/candidates/', { method: 'POST', body: JSON.stringify({ full_name: name, email }) })
       setName('')
       setEmail('')
-      await load()
+      await load(q)
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Unable to create candidate.')
     }
@@ -52,7 +52,7 @@ export function CandidatesPage() {
     if (!window.confirm('Delete this candidate profile?')) return
     try {
       await api.request(`/candidates/${id}`, { method: 'DELETE' })
-      await load()
+      await load(q)
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Unable to delete candidate.')
     }
@@ -64,9 +64,9 @@ export function CandidatesPage() {
         <div className="glass-surface flex flex-col gap-3 rounded-2xl p-4 sm:flex-row">
           <div className="flex flex-1 items-center gap-2 rounded-xl border border-white/10 bg-navy-900/70 px-3">
             <Search className="h-4 w-4 text-slate-500" />
-            <input value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === 'Enter' && void load()} placeholder="Search name or email" className="w-full bg-transparent py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none" />
+            <input value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === 'Enter' && void load(q)} placeholder="Search name or email" className="w-full bg-transparent py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none" />
           </div>
-          <button onClick={() => void load()} className="btn-primary-glow rounded-xl px-5 py-2.5 text-sm font-semibold text-white">Search</button>
+          <button onClick={() => void load(q)} className="btn-primary-glow rounded-xl px-5 py-2.5 text-sm font-semibold text-white">Search</button>
         </div>
         <form onSubmit={create} className="glass-surface grid gap-3 rounded-2xl p-4 md:grid-cols-[1fr_1fr_auto]">
           <input required value={name} onChange={e => setName(e.target.value)} placeholder="Candidate name" className="rounded-xl border border-white/10 bg-navy-900/70 px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-cobalt-400/60 focus:outline-none" />

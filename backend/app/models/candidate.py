@@ -3,7 +3,7 @@ import enum
 import uuid
 from sqlalchemy import String, Text, ForeignKey, Enum
 from sqlalchemy.dialects.postgresql import UUID, JSONB
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column
 from app.core.database import Base
 from app.models.base import TimestampMixin
 

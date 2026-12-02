@@ -180,10 +180,8 @@ def test_candidate_profiles_and_resumes_are_private(
 ) -> None:
     recruiter_token = _token(client, "recruiter", "profile-recruiter@example.com", db_session)
     owner_token = _token(client, "candidate", "resume-owner@example.com", db_session)
-    other_token = _token(client, "candidate", "resume-other@example.com", db_session)
     recruiter_auth = {"Authorization": f"Bearer {recruiter_token}"}
     owner_auth = {"Authorization": f"Bearer {owner_token}"}
-    other_auth = {"Authorization": f"Bearer {other_token}"}
 
     profile = client.post(
         "/api/v1/candidates/",
