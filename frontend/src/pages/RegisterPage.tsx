@@ -4,15 +4,6 @@ import { ArrowRight, Lock, Mail, User as UserIcon } from 'lucide-react'
 import { RecruitXLogo } from '../components/ui/RecruitXLogo'
 import { useAuth } from '../context/AuthContext'
 import { ApiError } from '../lib/api'
-import type { UserRole } from '../types/auth'
-
-type RegisterRole = Exclude<UserRole, 'admin'>
-
-const ROLE_OPTIONS: { value: RegisterRole; label: string; hint: string }[] = [
-  { value: 'candidate', label: 'Candidate', hint: 'Apply & interview' },
-  { value: 'recruiter', label: 'Recruiter', hint: 'Source & screen' },
-  { value: 'hr', label: 'HR Lead', hint: 'Approvals & offers' },
-]
 
 export function RegisterPage() {
   const [searchParams] = useSearchParams()
@@ -22,7 +13,6 @@ export function RegisterPage() {
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState(searchParams.get('email') ?? '')
   const [password, setPassword] = useState('')
-  const [role, setRole] = useState<RegisterRole>('recruiter')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
@@ -35,7 +25,6 @@ export function RegisterPage() {
         email,
         full_name: fullName,
         password,
-        role,
       })
       navigate(`/dashboard/${user.role}`, { replace: true })
     } catch (err) {
@@ -59,7 +48,7 @@ export function RegisterPage() {
             Create your RecruitX account
           </h1>
           <p className="mt-1.5 text-sm text-slate-400">
-            Select your workspace role to launch into RecruitX.
+            Create a candidate account. Contact an administrator for a staff workspace.
           </p>
 
           {error && (
@@ -115,30 +104,6 @@ export function RegisterPage() {
                   placeholder="Create a strong password"
                   className="w-full bg-transparent text-sm text-white placeholder:text-slate-500 focus:outline-none"
                 />
-              </div>
-            </div>
-
-            <div>
-              <label className="mb-2 block text-xs font-medium text-slate-300">Workspace Role</label>
-              <div className="grid grid-cols-3 gap-2">
-                {ROLE_OPTIONS.map((option) => {
-                  const selected = role === option.value
-                  return (
-                    <button
-                      key={option.value}
-                      type="button"
-                      onClick={() => setRole(option.value)}
-                      className={`rounded-xl border px-3 py-2.5 text-left transition ${
-                        selected
-                          ? 'border-cobalt-400/60 bg-cobalt-500/20 text-white shadow-glow-sm'
-                          : 'border-white/10 bg-navy-900/60 text-slate-400 hover:border-white/20 hover:text-slate-200'
-                      }`}
-                    >
-                      <div className="text-xs font-semibold">{option.label}</div>
-                      <div className="mt-0.5 text-[10px] opacity-80">{option.hint}</div>
-                    </button>
-                  )
-                })}
               </div>
             </div>
 

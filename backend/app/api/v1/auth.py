@@ -5,6 +5,7 @@ from uuid import UUID
 import jwt
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -26,18 +27,26 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 def _build_token_response(user: User) -> TokenResponse:
     return TokenResponse(
-        access_token=create_access_token(subject=str(user.id), role=user.role.value),
-        refresh_token=create_refresh_token(subject=str(user.id), role=user.role.value),
+        access_token=create_access_token(
+            subject=str(user.id),
+            role=user.role.value,
+            token_version=user.token_version,
+        ),
+        refresh_token=create_refresh_token(
+            subject=str(user.id),
+            role=user.role.value,
+            token_version=user.token_version,
+        ),
         user=UserPublic.model_validate(user),
     )
 
 
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
 def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> TokenResponse:
-    if payload.role == UserRole.ADMIN:
+    if payload.role != UserRole.CANDIDATE:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Self-registration as admin is restricted. Contact an administrator.",
+            detail="Only candidate self-registration is allowed. Contact an administrator for a staff account.",
         )
 
     normalized_email = payload.email.lower().strip()
@@ -57,18 +66,27 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> TokenRe
         is_verified=False,
     )
     db.add(user)
-    db.flush()
-
-    db.add(
-        AuditLog(
-            actor_id=user.id,
-            action="auth.register",
-            resource_type="user",
-            resource_id=str(user.id),
-            details={"role": user.role.value},
+    try:
+        db.flush()
+        db.add(
+            AuditLog(
+                actor_id=user.id,
+                action="auth.register",
+                resource_type="user",
+                resource_id=str(user.id),
+                details={"role": user.role.value},
+            )
         )
-    )
-    db.commit()
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        constraint_name = getattr(getattr(exc.orig, "diag", None), "constraint_name", None)
+        if constraint_name != "ix_users_email":
+            raise
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="An account with this email already exists.",
+        ) from exc
     db.refresh(user)
     return _build_token_response(user)
 
@@ -121,19 +139,28 @@ def refresh_tokens(payload: RefreshRequest, db: Session = Depends(get_db)) -> To
 
     try:
         user_id = UUID(decoded["sub"])
-    except (KeyError, ValueError) as exc:
+    except (KeyError, ValueError, TypeError, AttributeError) as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid refresh token payload.",
         ) from exc
 
-    user = db.get(User, user_id)
+    user = db.scalar(select(User).where(User.id == user_id).with_for_update())
     if user is None or not user.is_active:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="User not found or inactive.",
         )
 
+    if decoded.get("ver", 0) != user.token_version:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Refresh token has already been used or revoked.",
+        )
+
+    user.token_version += 1
+    db.commit()
+    db.refresh(user)
     return _build_token_response(user)
 
 

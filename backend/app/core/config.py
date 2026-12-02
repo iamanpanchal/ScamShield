@@ -31,7 +31,7 @@ class Settings(BaseSettings):
         default=None, description="Isolated PostgreSQL database URL for tests"
     )
 
-    SECRET_KEY: str = Field(..., min_length=16, description="JWT signing secret")
+    SECRET_KEY: str = Field(..., min_length=32, description="Random JWT signing secret")
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
@@ -46,6 +46,21 @@ class Settings(BaseSettings):
     def validate_postgres_url(cls, value: str) -> str:
         if not value.startswith("postgresql"):
             raise ValueError("DATABASE_URL must be a PostgreSQL connection string.")
+        return value
+
+    @field_validator("SECRET_KEY")
+    @classmethod
+    def validate_secret_key(cls, value: str) -> str:
+        normalized = value.casefold()
+        if any(marker in normalized for marker in ("change_me", "replace_me", "your_", "secret_key")):
+            raise ValueError("SECRET_KEY must be replaced with a securely generated random value.")
+        return value
+
+    @field_validator("JWT_ALGORITHM")
+    @classmethod
+    def validate_jwt_algorithm(cls, value: str) -> str:
+        if value != "HS256":
+            raise ValueError("JWT_ALGORITHM must be HS256.")
         return value
 
     @property

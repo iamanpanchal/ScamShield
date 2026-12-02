@@ -26,6 +26,7 @@ frontend/dist/
 frontend/build/
 *.tsbuildinfo
 .vite/
+uploads/resumes/
 
 # OS & Editors
 .DS_Store

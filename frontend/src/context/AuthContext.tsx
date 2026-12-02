@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { api, tokenStorage } from '../lib/api'
-import type { User, UserRole } from '../types/auth'
+import type { User } from '../types/auth'
 
 interface AuthContextValue {
   user: User | null
@@ -10,7 +10,7 @@ interface AuthContextValue {
     email: string
     full_name: string
     password: string
-    role: Exclude<UserRole, 'admin'>
+    role?: 'candidate'
   }) => Promise<User>
   logout: () => void
 }
@@ -52,7 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       email: string
       full_name: string
       password: string
-      role: Exclude<UserRole, 'admin'>
+      role?: 'candidate'
     }) => {
       const res = await api.register(payload)
       tokenStorage.setTokens(res.access_token, res.refresh_token)

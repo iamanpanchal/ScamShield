@@ -33,10 +33,13 @@ Set-Location backend
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m alembic upgrade head
+$env:RECRUITX_ADMIN_PASSWORD = Read-Host "Initial admin password"
+.\.venv\Scripts\python.exe -m app.seed --email admin@example.com
+Remove-Item Env:RECRUITX_ADMIN_PASSWORD
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 ```
 
-The API is at `http://localhost:8000`; interactive API documentation is at `http://localhost:8000/docs`. Keep this terminal running.
+The seed command creates the first admin. Use admin user management to provision HR and Recruiter roles; public registration creates candidate accounts only. The API is at `http://localhost:8000`; interactive API documentation is at `http://localhost:8000/docs`. Keep this terminal running.
 
 ## 3. Install and start the frontend
 

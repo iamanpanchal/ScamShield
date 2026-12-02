@@ -25,6 +25,7 @@ def create_token(
     role: str,
     token_type: str,
     expires_delta: timedelta,
+    token_version: int,
 ) -> str:
     """Create a signed JWT access or refresh token."""
     settings = get_settings()
@@ -33,29 +34,32 @@ def create_token(
         "sub": subject,
         "role": role,
         "type": token_type,
+        "ver": token_version,
         "iat": now,
         "exp": now + expires_delta,
     }
     return jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
 
 
-def create_access_token(subject: str, role: str) -> str:
+def create_access_token(subject: str, role: str, token_version: int = 0) -> str:
     settings = get_settings()
     return create_token(
         subject=subject,
         role=role,
         token_type="access",
         expires_delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        token_version=token_version,
     )
 
 
-def create_refresh_token(subject: str, role: str) -> str:
+def create_refresh_token(subject: str, role: str, token_version: int = 0) -> str:
     settings = get_settings()
     return create_token(
         subject=subject,
         role=role,
         token_type="refresh",
         expires_delta=timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS),
+        token_version=token_version,
     )
 
 

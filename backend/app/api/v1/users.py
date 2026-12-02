@@ -40,6 +40,7 @@ def update_user_role(
 
     previous_role = target.role.value
     target.role = payload.role
+    target.token_version += 1
     db.add(
         AuditLog(
             actor_id=admin_user.id,

@@ -44,7 +44,7 @@ def get_current_user(
         )
 
     subject = payload.get("sub")
-    if not subject:
+    if not isinstance(subject, str) or not subject:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Token missing subject claim.",
@@ -52,7 +52,7 @@ def get_current_user(
 
     try:
         user_id = UUID(subject)
-    except ValueError as exc:
+    except (ValueError, TypeError, AttributeError) as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Malformed token subject.",
@@ -63,6 +63,12 @@ def get_current_user(
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="User not found or inactive.",
+        )
+    if payload.get("ver", 0) != user.token_version:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication token has been revoked.",
+            headers={"WWW-Authenticate": "Bearer"},
         )
 
     return user

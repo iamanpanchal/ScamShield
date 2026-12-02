@@ -101,7 +101,7 @@ export const api = {
     email: string
     full_name: string
     password: string
-    role: Exclude<UserRole, 'admin'>
+    role?: 'candidate'
   }) =>
     request<TokenResponse>('/auth/register', {
       method: 'POST',

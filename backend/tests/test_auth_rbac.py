@@ -13,18 +13,36 @@ def _register_and_get_token(
     full_name: str,
     role: str,
     password: str = "StrongPass123!",
+    db_session: Session | None = None,
 ) -> tuple[str, dict]:
-    resp = client.post(
-        "/api/v1/auth/register",
-        json={
-            "email": email,
-            "full_name": full_name,
-            "password": password,
-            "role": role,
-        },
-    )
-    assert resp.status_code == 201, resp.text
-    data = resp.json()
+    if role == UserRole.CANDIDATE.value:
+        resp = client.post(
+            "/api/v1/auth/register",
+            json={
+                "email": email,
+                "full_name": full_name,
+                "password": password,
+                "role": role,
+            },
+        )
+        assert resp.status_code == 201, resp.text
+        data = resp.json()
+    else:
+        assert db_session is not None
+        db_session.add(
+            User(
+                email=email,
+                full_name=full_name,
+                hashed_password=hash_password(password),
+                role=UserRole(role),
+                is_active=True,
+                is_verified=True,
+            )
+        )
+        db_session.commit()
+        resp = client.post("/api/v1/auth/login", json={"email": email, "password": password})
+        assert resp.status_code == 200, resp.text
+        data = resp.json()
     return data["access_token"], data
 
 
@@ -33,9 +51,9 @@ def test_register_login_refresh_and_me(client: TestClient) -> None:
         client,
         email="recruiter@recruitx.ai",
         full_name="Ava Recruiter",
-        role="recruiter",
+        role="candidate",
     )
-    assert reg_data["user"]["role"] == "recruiter"
+    assert reg_data["user"]["role"] == "candidate"
 
     # Duplicate registration fails with 409
     dup = client.post(
@@ -44,7 +62,7 @@ def test_register_login_refresh_and_me(client: TestClient) -> None:
             "email": "recruiter@recruitx.ai",
             "full_name": "Ava Recruiter",
             "password": "StrongPass123!",
-            "role": "recruiter",
+            "role": "candidate",
         },
     )
     assert dup.status_code == 409
@@ -72,6 +90,14 @@ def test_register_login_refresh_and_me(client: TestClient) -> None:
     )
     assert refresh_resp.status_code == 200
     assert "access_token" in refresh_resp.json()
+    assert client.post(
+        "/api/v1/auth/refresh",
+        json={"refresh_token": refresh_tok},
+    ).status_code == 401
+    assert client.get(
+        "/api/v1/auth/me",
+        headers={"Authorization": f"Bearer {token}"},
+    ).status_code == 401
 
 
 def test_admin_self_registration_blocked(client: TestClient) -> None:
@@ -85,6 +111,33 @@ def test_admin_self_registration_blocked(client: TestClient) -> None:
         },
     )
     assert resp.status_code == 403
+    staff_resp = client.post(
+        "/api/v1/auth/register",
+        json={
+            "email": "self-selected-recruiter@example.com",
+            "full_name": "Not a Recruiter",
+            "password": "StrongPass123!",
+            "role": "recruiter",
+        },
+    )
+    assert staff_resp.status_code == 403
+
+
+def test_registration_validation_uses_safe_error_shape(client: TestClient) -> None:
+    password = "x" * 73
+    response = client.post(
+        "/api/v1/auth/register",
+        json={
+            "email": "not-an-email",
+            "full_name": "Test User",
+            "password": password,
+        },
+    )
+    assert response.status_code == 422
+    body = response.json()
+    assert body["detail"] == "Request validation failed"
+    assert isinstance(body["errors"], list)
+    assert password not in response.text
 
 
 def test_rbac_dashboard_access_matrix(client: TestClient, db_session: Session) -> None:
@@ -92,10 +145,10 @@ def test_rbac_dashboard_access_matrix(client: TestClient, db_session: Session) -
         client, "cand@recruitx.ai", "Carl Candidate", "candidate"
     )
     recruiter_tok, _ = _register_and_get_token(
-        client, "rec@recruitx.ai", "Rita Recruiter", "recruiter"
+        client, "rec@recruitx.ai", "Rita Recruiter", "recruiter", db_session=db_session
     )
     hr_tok, _ = _register_and_get_token(
-        client, "hr@recruitx.ai", "Harper HR", "hr"
+        client, "hr@recruitx.ai", "Harper HR", "hr", db_session=db_session
     )
 
     # Provision admin directly in isolated test DB

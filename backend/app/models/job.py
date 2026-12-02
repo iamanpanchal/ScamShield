@@ -53,6 +53,7 @@ class JobRequisition(TimestampMixin, Base):
         Enum(JobStatus, name="job_status", values_callable=lambda obj: [e.value for e in obj]),
         nullable=False,
         default=JobStatus.DRAFT,
+        index=True,
     )
 
     organization = relationship("Organization", back_populates="jobs")

@@ -3,7 +3,7 @@
 import enum
 import uuid
 
-from sqlalchemy import Enum, Float, ForeignKey, Text
+from sqlalchemy import Enum, Float, ForeignKey, Index, Text, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -26,6 +26,10 @@ class CandidateApplication(TimestampMixin, Base):
     """Links a candidate user to a job requisition and tracks pipeline stage."""
 
     __tablename__ = "candidate_applications"
+    __table_args__ = (
+        UniqueConstraint("job_id", "candidate_id", name="uq_application_job_candidate"),
+        Index("ix_candidate_applications_candidate_id", "candidate_id"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     job_id: Mapped[uuid.UUID] = mapped_column(
