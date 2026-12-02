@@ -32,3 +32,7 @@ class Candidate(TimestampMixin, Base):
     resume_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
     organization_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("organizations.id", ondelete="SET NULL"), nullable=True)
     created_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+
+    @property
+    def resume_available(self) -> bool:
+        return bool(self.resume_path)

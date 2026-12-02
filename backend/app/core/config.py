@@ -40,6 +40,9 @@ class Settings(BaseSettings):
     OLOSTEP_API_KEY: str | None = Field(default=None, description="Olostep API key")
     OLOSTEP_BASE_URL: str = "https://api.olostep.com/v1"
     OLOSTEP_TIMEOUT_SECONDS: int = 30
+    OPENAI_API_KEY: str | None = Field(default=None, description="Backend-only OpenAI API key")
+    OPENAI_MODEL: str = "gpt-4o-mini"
+    OPENAI_TIMEOUT_SECONDS: int = Field(default=30, gt=0, le=120)
 
     @field_validator("DATABASE_URL")
     @classmethod

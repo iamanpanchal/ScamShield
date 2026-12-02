@@ -63,6 +63,7 @@ class CandidateRead(BaseModel):
     linkedin: str | None
     portfolio: str | None
     status: CandidateStatus
+    resume_available: bool
     organization_id: UUID | None
     created_by: UUID | None
     created_at: datetime

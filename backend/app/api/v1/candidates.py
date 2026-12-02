@@ -10,6 +10,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.core.config import get_settings
 from app.core.deps import get_current_user, require_roles
 from app.models.candidate import Candidate, CandidateStatus
 from app.models.job import JobRequisition
@@ -23,6 +24,12 @@ from app.schemas.candidate import (
     CandidateUpdate,
     ResumeUploadResponse,
     SkillVisualizationResponse,
+)
+from app.schemas.resume_analysis import ResumeAnalysisResponse
+from app.services.resume_analysis import (
+    ResumeAnalysisError,
+    ResumeDocumentError,
+    analyze_resume,
 )
 
 router = APIRouter(prefix="/candidates", tags=["Candidates"])
@@ -339,3 +346,73 @@ def download_resume(
         media_type="application/pdf",
         filename=f"resume-{candidate.id}.pdf",
     )
+
+
+@router.post("/{cid}/resume/analyze/{jid}", response_model=ResumeAnalysisResponse)
+def analyze_candidate_resume(
+    cid: UUID,
+    jid: UUID,
+    db: Session = Depends(get_db),
+    _: User = Depends(require_roles(*STAFF_ROLES)),
+) -> ResumeAnalysisResponse:
+    candidate = db.get(Candidate, cid)
+    job = db.get(JobRequisition, jid)
+    if candidate is None or job is None:
+        raise HTTPException(status_code=404, detail="Candidate or job not found")
+    if not candidate.resume_path:
+        raise HTTPException(status_code=404, detail="No resume has been uploaded")
+
+    resume_path = UPLOAD_DIR / f"{candidate.id}.pdf"
+    if not resume_path.is_file():
+        raise HTTPException(status_code=404, detail="Resume file is missing")
+    if resume_path.stat().st_size > MAX_SIZE:
+        raise HTTPException(status_code=413, detail="File too large (max 5MB)")
+
+    settings = get_settings()
+    try:
+        analysis = analyze_resume(
+            pdf_bytes=resume_path.read_bytes(),
+            candidate_id=candidate.id,
+            job_id=job.id,
+            job_title=job.title,
+            required_skills=job.required_skills,
+            preferred_skills=job.preferred_skills,
+            api_key=settings.OPENAI_API_KEY,
+            model=settings.OPENAI_MODEL,
+            timeout_seconds=settings.OPENAI_TIMEOUT_SECONDS,
+        )
+    except ResumeDocumentError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except ResumeAnalysisError as exc:
+        headers = (
+            {"Retry-After": exc.retry_after}
+            if exc.retry_after and exc.retry_after.isdecimal()
+            else None
+        )
+        raise HTTPException(
+            status_code=exc.status_code,
+            detail=exc.detail,
+            headers=headers,
+        ) from exc
+
+    existing_skills = [
+        skill
+        for skill in candidate.skills or []
+        if not (
+            isinstance(skill, dict)
+            and str(skill.get("source", "")).casefold() == "resume"
+        )
+    ]
+    resume_skills = [
+        {
+            "name": skill.name,
+            "category": skill.category,
+            "source": skill.source,
+            "evidence_text": skill.evidence,
+            "verification_status": skill.verification_status,
+        }
+        for skill in analysis.skills
+    ]
+    candidate.skills = existing_skills + resume_skills
+    db.commit()
+    return analysis

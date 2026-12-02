@@ -10,9 +10,9 @@ RecruitX is a recruitment workflow prototype built with FastAPI, PostgreSQL, and
 
 | Status | Features |
 | --- | --- |
-| Done | JWT registration/login/refresh, admin-managed roles, protected dashboards, job and candidate records, application tracking, and manually recorded candidate skills compared with job requirements. |
-| In progress | Recruitment workflow foundation. Candidate skills and match breakdowns use profile data only; no resume parsing or automated assessment is performed yet. |
-| Planned | Resume parsing and evidence-based skill matching, sourcing, interview workflows, and scheduling. |
+| Done | JWT registration/login/refresh, admin-managed roles, protected dashboards, job and candidate records, application tracking, and staff-initiated PDF resume parsing with quote-checked skills and required-skill evidence coverage. |
+| In progress | Broader recruitment workflow foundation. Resume analysis sends extracted PDF text to OpenAI when configured and supports human review; it does not rank candidate suitability or make hiring decisions. |
+| Planned | Candidate sourcing, interview workflows, scheduling, and deeper integrations. |
 
 For details on scope and data models, see [the original problem statement](docs/problem-statement.md), [AI-agent scaffold](docs/ai-agents.md), and [database entities](docs/database-entities.md).
 

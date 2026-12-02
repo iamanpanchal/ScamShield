@@ -15,7 +15,7 @@ Copy-Item .env.example .env
 python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-Put the generated value in `SECRET_KEY`. Set `DATABASE_URL` and `TEST_DATABASE_URL` to PostgreSQL URLs for separate `recruitx_db` and `recruitx_test_db` databases. Do not commit `.env`.
+Put the generated value in `SECRET_KEY`. Set `DATABASE_URL` and `TEST_DATABASE_URL` to PostgreSQL URLs for separate `recruitx_db` and `recruitx_test_db` databases. Set `OPENAI_API_KEY` in this backend environment to enable staff-initiated resume analysis; the key is never used by the frontend. Do not commit `.env`.
 
 Create both databases (replace the database username if needed):
 
